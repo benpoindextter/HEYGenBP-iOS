@@ -14,6 +14,14 @@ Foto + áudio → vídeo falante no HeyGen, com fila. Feito para MacBook
    - **macOS 14 ou mais antigo:** clique com o botão direito no app, escolha **Abrir** e
      confirme.
 
+## Mandar para outra pessoa (sócio, equipe)
+
+O projeto no GitHub é privado, então quem não tem acesso a ele não consegue baixar por lá.
+O jeito mais simples: baixe o **Video-Falante-Mac.dmg** em **Releases** e envie o arquivo
+por WhatsApp, e-mail, Google Drive ou AirDrop. Dentro dele vai o guia
+**"LEIA - Como abrir"** com os mesmos passos acima. Cada pessoa conecta a própria conta do
+HeyGen no app (o login fica só no Mac de quem entrou).
+
 ## Usar
 
 1. Clique em **Conectar HeyGen**: o navegador abre para você entrar na sua conta.

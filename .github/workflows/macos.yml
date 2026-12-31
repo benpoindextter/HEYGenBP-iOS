@@ -96,6 +96,11 @@ jobs:
 
           Se o arquivo .dmg não abrir, use **Video-Falante-Mac.zip** (dê dois cliques para
           extrair e arraste o app para Aplicativos).
+
+          **Para mandar para outra pessoa (sócio, equipe):** baixe o **Video-Falante-Mac.dmg**
+          e envie o arquivo por WhatsApp, e-mail, Google Drive ou AirDrop. O guia
+          "LEIA - Como abrir" vai junto, dentro do arquivo. Cada pessoa entra com a própria
+          conta do HeyGen no app.
           NOTES
           gh release create "mac-$VF_BUILD" "${FILES[@]}" \
             --target "$GITHUB_SHA" \

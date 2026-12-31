@@ -74,14 +74,44 @@ PLIST
 codesign --force --deep --sign - "$APP"
 codesign --verify --deep --strict "$APP"
 
-# Two ways to download it (plain file names, so every browser keeps them):
-#  - Video-Falante-Mac.dmg: open it and drag the app to Applications;
-#  - Video-Falante-Mac.zip: the same app, in case the disk image won't open.
-( cd "$OUT" && ditto -c -k --keepParent "$APP_NAME.app" Video-Falante-Mac.zip )
-
+# What goes to the person (or anyone they share it with): the app plus a short guide.
 STAGE="$(mktemp -d)/$APP_NAME"
 mkdir -p "$STAGE"
 ditto "$APP" "$STAGE/$APP_NAME.app"
+cat > "$STAGE/LEIA - Como abrir.txt" <<'GUIDE'
+VÍDEO FALANTE PARA MAC — COMO INSTALAR E ABRIR
+
+1. Arraste "Vídeo Falante" para a pasta Aplicativos.
+
+2. Abra o app (pelo Launchpad ou pela pasta Aplicativos).
+   Na primeira vez o Mac avisa que não conseguiu verificar o app, porque ele não vem da App Store.
+   É normal. Para liberar:
+   - macOS 15 (Sequoia) ou mais novo: clique em OK, abra Ajustes do Sistema > Privacidade e
+     Segurança, role até o fim e clique em "Abrir Mesmo Assim". Confirme com sua senha.
+   - macOS 14 ou mais antigo: clique com o botão direito no app, escolha "Abrir" e confirme.
+   Só precisa fazer isso uma vez.
+
+   Se mesmo assim não abrir, abra o Terminal e cole esta linha (depois aperte Enter):
+       xattr -dr com.apple.quarantine "/Applications/Vídeo Falante.app"
+
+3. No app, clique em "Conectar HeyGen" e entre com a SUA conta do HeyGen no navegador.
+   Quando aparecer "HeyGen conectado!", volte para o app.
+
+4. Escolha a foto e o áudio, 9:16 ou 16:9, 720p ou 1080p, e clique em "Adicionar à fila".
+   Os vídeos prontos vão para a pasta Filmes > HeyGen.
+
+Se algo der errado: clique em "Copiar relatório" (embaixo, à esquerda) e mande o texto
+para quem te passou o app.
+
+Funciona em Macs com Apple Silicon (M1, M2, M3, M4...) e Intel, macOS 11 ou mais novo.
+GUIDE
+
+# Two ways to download it (plain file names, so every browser and chat app keeps them):
+#  - Video-Falante-Mac.dmg: open it and drag the app to Applications;
+#  - Video-Falante-Mac.zip: the same app and guide, in case the disk image won't open.
+ZIP_PATH="$(pwd)/$OUT/Video-Falante-Mac.zip"
+( cd "$(dirname "$STAGE")" && ditto -c -k --keepParent "$APP_NAME" "$ZIP_PATH" )
+
 ln -s /Applications "$STAGE/Aplicativos"
 for attempt in 1 2 3 4; do
   if hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$OUT/Video-Falante-Mac.dmg" >/dev/null; then
