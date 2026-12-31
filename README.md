@@ -3,7 +3,18 @@
 Foto + áudio → vídeo falante no HeyGen, com fila. Feito para MacBook
 (Apple Silicon e Intel, macOS 11 ou mais novo).
 
-## Como usar
+## Instalar
+
+1. Na página deste projeto no GitHub, clique em **Releases** (à direita) e baixe
+   **Video-Falante-Mac.dmg** da versão mais nova.
+2. Abra o arquivo e arraste **Vídeo Falante** para **Aplicativos**.
+3. Na primeira vez o Mac avisa que não conseguiu verificar o app (ele não vem da App Store):
+   - **macOS 15 ou mais novo:** clique em **OK**, abra **Ajustes do Sistema → Privacidade e
+     Segurança**, role até o fim e clique em **Abrir Mesmo Assim**; confirme com sua senha.
+   - **macOS 14 ou mais antigo:** clique com o botão direito no app, escolha **Abrir** e
+     confirme.
+
+## Usar
 
 1. Clique em **Conectar HeyGen**: o navegador abre para você entrar na sua conta.
    Quando aparecer "HeyGen conectado!", volte para o app.
@@ -16,17 +27,21 @@ Foto + áudio → vídeo falante no HeyGen, com fila. Feito para MacBook
 
 Atalhos: ⌘O escolhe a foto, ⌘⇧O escolhe o áudio, ⌘↩ adiciona à fila.
 
-## Como gerar o app do Mac
+## Se algo falhar
 
-Este computador é Windows, então o app do Mac precisa ser montado num Mac:
+Clique em **Copiar relatório** (embaixo, à esquerda) e cole na conversa (⌘V). O relatório
+mostra cada passo que o app deu (login, envio, criação do vídeo) e nunca inclui senhas
+nem tokens. Ele também fica salvo em
+`~/Library/Application Support/HeyGenVideoApp/diagnostico.log` — útil se o app fechar sozinho.
 
-- **Num Mac:** instale o Rust (https://rustup.rs), abra o Terminal nesta pasta e rode
-  `./build-mac.sh`. O app aparece em `dist/Vídeo Falante.app`.
-- **Sem Mac à mão:** coloque esta pasta num repositório do GitHub; em **Actions**, rode
-  **App para Mac** e baixe o arquivo **Video-Falante-Mac**.
+O número da versão aparece no topo da janela ("versão para Mac · nº 3").
 
-Na primeira vez, o macOS pode avisar que o app não é da App Store: clique com o botão
-direito no app, escolha **Abrir** e confirme.
+## Como o app do Mac é montado
+
+Cada mudança enviada para o GitHub monta o app de novo nos Macs do próprio GitHub
+(**Actions → App para Mac**) e publica uma versão nova em **Releases**.
+Num Mac com Rust instalado (https://rustup.rs) também dá para montar à mão:
+`./build-mac.sh` (o app aparece em `dist/`).
 
 O login fica guardado em `~/Library/Application Support/HeyGenVideoApp/` e o botão
 **Sair** o apaga.

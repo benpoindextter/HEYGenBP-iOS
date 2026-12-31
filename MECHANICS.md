@@ -129,4 +129,11 @@ Mac version: the saved login lives in `~/Library/Application Support/HeyGenVideo
   the system's `sips` tool instead of being refused; elsewhere they get the original's message.
 - Photo and audio files can be dragged onto the window.
 - `⌘O` picks a photo, `⌘⇧O` an audio file, `⌘↩` adds to the queue (Ctrl on other systems).
-- Built as a universal app (Apple Silicon + Intel) with the included Mac build script.
+- Built as a universal app (Apple Silicon + Intel) with the included Mac build script; GitHub Actions
+  (`.github/workflows/macos.yml`) builds it on every push to `main`, numbers it with the run number (shown as
+  "versão para Mac · nº N") and publishes `Video-Falante-Mac.dmg` / `.zip` as a release `mac-N`.
+- "Copiar relatório" (footer): copies an activity report (version, macOS version, each login / HeyGen / job step,
+  the first 600 characters of each tool reply, errors). Query strings of links and anything after "Bearer " are cut;
+  login codes and tokens are never noted. The last 400 lines stay in memory and in
+  `<login folder>/diagnostico.log` (not written in `--screenshot` check runs). Errors set the footer to a hint
+  pointing at the button. A window that can't open shows a system alert (macOS) with the error.
