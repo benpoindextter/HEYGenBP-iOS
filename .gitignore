@@ -6,7 +6,7 @@
 /_tools
 # Helpers for building on this Windows computer only (they hold local paths).
 /.cargo
-/winlibs
+
 # One-click sending from this Windows computer.
 /ENVIAR-PARA-GITHUB.cmd
 /enviar-para-github.ps1
