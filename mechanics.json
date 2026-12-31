@@ -1,45 +1,277 @@
 {
   "version": 1,
   "values": [
-    {"name": "window width", "group": "window", "value": 660, "unit": "px", "source": "app.py App.__init__ l.42 geometry 660x820"},
-    {"name": "window height", "group": "window", "value": 820, "unit": "px", "source": "app.py App.__init__ l.42 geometry 660x820"},
-    {"name": "minimum width", "group": "window", "value": 600, "unit": "px", "source": "app.py App.__init__ l.42 minsize"},
-    {"name": "minimum height", "group": "window", "value": 720, "unit": "px", "source": "app.py App.__init__ l.42 minsize"},
-    {"name": "background", "group": "colours", "value": "#0a0a0a", "source": "app.py App.__init__ l.42"},
-    {"name": "accent", "group": "colours", "value": "#cc1122", "source": "app.py module l.28"},
-    {"name": "accent hover", "group": "colours", "value": "#a50e1c", "source": "app.py module l.29"},
-    {"name": "gold", "group": "colours", "value": "#d4af37", "source": "app.py module l.30"},
-    {"name": "success colour", "group": "colours", "value": "#d4af37", "source": "app.py module l.31 OK_GREEN"},
-    {"name": "error colour", "group": "colours", "value": "#ff5a5a", "source": "app.py module l.32"},
-    {"name": "muted colour", "group": "colours", "value": "#9a9a9a", "source": "app.py module l.33"},
-    {"name": "card colour", "group": "colours", "value": "#161213", "source": "app.py _build l.76"},
-    {"name": "queue colour", "group": "colours", "value": "#0d0b0b", "source": "app.py _build l.76"},
-    {"name": "job row colour", "group": "colours", "value": "#1c1717", "source": "app.py _add_job_row l.258"},
-    {"name": "default aspect", "group": "video", "value": "9:16", "source": "app.py App.__init__ l.60"},
-    {"name": "default quality", "group": "video", "value": "1080p", "source": "app.py App.__init__ l.61"},
-    {"name": "aspect choices", "group": "video", "value": "9:16, 16:9", "source": "app.py _build l.76"},
-    {"name": "quality choices", "group": "video", "value": "720p, 1080p", "source": "app.py _build l.76"},
-    {"name": "output file name", "group": "video", "value": "heygen_<video_id>.mp4", "source": "pipeline.py _download l.251"},
-    {"name": "default output folder (macOS)", "group": "video", "value": "~/Movies/HeyGen", "estimated": true},
-    {"name": "default output folder (original)", "group": "video", "value": "~/Videos/HeyGen", "source": "app.py App.__init__ l.62"},
-    {"name": "ui refresh interval", "group": "timing", "value": 120, "unit": "ms", "source": "app.py _drain_queue l.343"},
-    {"name": "first poll wait", "group": "timing", "value": 6, "unit": "s", "source": "pipeline.py _poll l.230"},
-    {"name": "poll wait step", "group": "timing", "value": 2, "unit": "s", "source": "pipeline.py _poll l.246"},
-    {"name": "poll wait max", "group": "timing", "value": 20, "unit": "s", "source": "pipeline.py _poll l.246"},
-    {"name": "video wait limit", "group": "timing", "value": 1800, "unit": "s", "source": "pipeline.py _poll default timeout_s"},
-    {"name": "upload timeout", "group": "timing", "value": 300, "unit": "s", "source": "pipeline.py _upload_asset._put l.181"},
-    {"name": "download timeout", "group": "timing", "value": 600, "unit": "s", "source": "pipeline.py _download l.253"},
-    {"name": "download chunk", "group": "timing", "value": 65536, "unit": "bytes", "source": "pipeline.py _download l.254"},
-    {"name": "login wait", "group": "login", "value": 300, "unit": "s", "source": "heygen_mcp.py _CallbackCatcher.wait l.146"},
-    {"name": "login callback port", "group": "login", "value": 41765, "source": "heygen_mcp.py module l.38"},
-    {"name": "mcp server", "group": "login", "value": "https://mcp.heygen.com/mcp/v1/", "source": "heygen_mcp.py module l.37"},
-    {"name": "oauth scope", "group": "login", "value": "openid profile email", "source": "live discovery document oauth-protected-resource/mcp/v1 (2026-12-31)"},
-    {"name": "oauth authorization server", "group": "login", "value": "https://api2.heygen.com", "source": "live discovery document (2026-12-31)"},
-    {"name": "client name", "group": "login", "value": "HeyGen Video App", "source": "heygen_mcp.py build_provider l.177"},
-    {"name": "upload ok statuses", "group": "api", "value": "200, 201, 204", "source": "pipeline.py _upload_asset l.185"},
-    {"name": "done statuses", "group": "api", "value": "completed, success, done, ready, (empty)", "source": "pipeline.py _poll l.239"},
-    {"name": "failed statuses", "group": "api", "value": "failed, error", "source": "pipeline.py _poll l.241"},
-    {"name": "one worker at a time", "group": "queue", "value": true, "source": "app.py App.__init__ l.42 single _worker thread"},
-    {"name": "heic auto-convert on macOS", "group": "mac", "value": true, "estimated": true}
+    {
+      "name": "window width",
+      "group": "window",
+      "value": 660,
+      "unit": "px",
+      "source": "app.py App.__init__ l.42 geometry 660x820"
+    },
+    {
+      "name": "window height",
+      "group": "window",
+      "value": 820,
+      "unit": "px",
+      "source": "app.py App.__init__ l.42 geometry 660x820"
+    },
+    {
+      "name": "minimum width",
+      "group": "window",
+      "value": 600,
+      "unit": "px",
+      "source": "app.py App.__init__ l.42 minsize"
+    },
+    {
+      "name": "minimum height",
+      "group": "window",
+      "value": 720,
+      "unit": "px",
+      "source": "app.py App.__init__ l.42 minsize"
+    },
+    {
+      "name": "background",
+      "group": "colours",
+      "value": "#0a0a0a",
+      "source": "app.py App.__init__ l.42"
+    },
+    {
+      "name": "accent",
+      "group": "colours",
+      "value": "#cc1122",
+      "source": "app.py module l.28"
+    },
+    {
+      "name": "accent hover",
+      "group": "colours",
+      "value": "#a50e1c",
+      "source": "app.py module l.29"
+    },
+    {
+      "name": "gold",
+      "group": "colours",
+      "value": "#d4af37",
+      "source": "app.py module l.30"
+    },
+    {
+      "name": "success colour",
+      "group": "colours",
+      "value": "#d4af37",
+      "source": "app.py module l.31 OK_GREEN"
+    },
+    {
+      "name": "error colour",
+      "group": "colours",
+      "value": "#ff5a5a",
+      "source": "app.py module l.32"
+    },
+    {
+      "name": "muted colour",
+      "group": "colours",
+      "value": "#9a9a9a",
+      "source": "app.py module l.33"
+    },
+    {
+      "name": "card colour",
+      "group": "colours",
+      "value": "#161213",
+      "source": "app.py _build l.76"
+    },
+    {
+      "name": "queue colour",
+      "group": "colours",
+      "value": "#0d0b0b",
+      "source": "app.py _build l.76"
+    },
+    {
+      "name": "job row colour",
+      "group": "colours",
+      "value": "#1c1717",
+      "source": "app.py _add_job_row l.258"
+    },
+    {
+      "name": "default aspect",
+      "group": "video",
+      "value": "9:16",
+      "source": "app.py App.__init__ l.60"
+    },
+    {
+      "name": "default quality",
+      "group": "video",
+      "value": "1080p",
+      "source": "app.py App.__init__ l.61"
+    },
+    {
+      "name": "aspect choices",
+      "group": "video",
+      "value": "9:16, 16:9",
+      "source": "app.py _build l.76"
+    },
+    {
+      "name": "quality choices",
+      "group": "video",
+      "value": "720p, 1080p",
+      "source": "app.py _build l.76"
+    },
+    {
+      "name": "output file name",
+      "group": "video",
+      "value": "heygen_<video_id>.mp4",
+      "source": "pipeline.py _download l.251"
+    },
+    {
+      "name": "default output folder (macOS)",
+      "group": "video",
+      "value": "~/Movies/HeyGen",
+      "estimated": true
+    },
+    {
+      "name": "default output folder (original)",
+      "group": "video",
+      "value": "~/Videos/HeyGen",
+      "source": "app.py App.__init__ l.62"
+    },
+    {
+      "name": "ui refresh interval",
+      "group": "timing",
+      "value": 120,
+      "unit": "ms",
+      "source": "app.py _drain_queue l.343"
+    },
+    {
+      "name": "first poll wait",
+      "group": "timing",
+      "value": 6,
+      "unit": "s",
+      "source": "pipeline.py _poll l.230"
+    },
+    {
+      "name": "poll wait step",
+      "group": "timing",
+      "value": 2,
+      "unit": "s",
+      "source": "pipeline.py _poll l.246"
+    },
+    {
+      "name": "poll wait max",
+      "group": "timing",
+      "value": 20,
+      "unit": "s",
+      "source": "pipeline.py _poll l.246"
+    },
+    {
+      "name": "video wait limit",
+      "group": "timing",
+      "value": 1800,
+      "unit": "s",
+      "source": "pipeline.py _poll default timeout_s"
+    },
+    {
+      "name": "upload timeout",
+      "group": "timing",
+      "value": 300,
+      "unit": "s",
+      "source": "pipeline.py _upload_asset._put l.181"
+    },
+    {
+      "name": "download timeout",
+      "group": "timing",
+      "value": 600,
+      "unit": "s",
+      "source": "pipeline.py _download l.253"
+    },
+    {
+      "name": "download chunk",
+      "group": "timing",
+      "value": 65536,
+      "unit": "bytes",
+      "source": "pipeline.py _download l.254"
+    },
+    {
+      "name": "login wait",
+      "group": "login",
+      "value": 300,
+      "unit": "s",
+      "source": "heygen_mcp.py _CallbackCatcher.wait l.146"
+    },
+    {
+      "name": "login callback port",
+      "group": "login",
+      "value": 41765,
+      "source": "heygen_mcp.py module l.38"
+    },
+    {
+      "name": "mcp server",
+      "group": "login",
+      "value": "https://mcp.heygen.com/mcp/v1/",
+      "source": "heygen_mcp.py module l.37"
+    },
+    {
+      "name": "oauth scope",
+      "group": "login",
+      "value": "openid profile email",
+      "source": "live discovery document oauth-protected-resource/mcp/v1 (2026-12-31)"
+    },
+    {
+      "name": "oauth authorization server",
+      "group": "login",
+      "value": "https://api2.heygen.com",
+      "source": "live discovery document (2026-12-31)"
+    },
+    {
+      "name": "client name",
+      "group": "login",
+      "value": "HeyGen Video App",
+      "source": "heygen_mcp.py build_provider l.177"
+    },
+    {
+      "name": "upload ok statuses",
+      "group": "api",
+      "value": "200, 201, 204",
+      "source": "pipeline.py _upload_asset l.185"
+    },
+    {
+      "name": "done statuses",
+      "group": "api",
+      "value": "completed, success, done, ready, (empty)",
+      "source": "pipeline.py _poll l.239"
+    },
+    {
+      "name": "failed statuses",
+      "group": "api",
+      "value": "failed, error",
+      "source": "pipeline.py _poll l.241"
+    },
+    {
+      "name": "one worker at a time",
+      "group": "queue",
+      "value": true,
+      "source": "app.py App.__init__ l.42 single _worker thread"
+    },
+    {
+      "name": "heic auto-convert on macOS",
+      "group": "mac",
+      "value": true,
+      "estimated": true
+    },
+    {
+      "name": "job status max characters",
+      "group": "queue",
+      "value": 120,
+      "unit": "characters",
+      "source": "app.py _job_status l.368 (text[:120]), called from _drain_queue l.355/361"
+    },
+    {
+      "name": "program entry script",
+      "group": "packaging",
+      "value": "app (Python 3.12)",
+      "source": "native function 0x140004480 runs each TOC 's' entry; packed list ev_a406ac58"
+    },
+    {
+      "name": "app text in native code",
+      "group": "packaging",
+      "value": false,
+      "source": "native_strings_find ev_a08278e2: no HeyGen/MCP/port/queue strings in the .exe"
+    }
   ]
 }

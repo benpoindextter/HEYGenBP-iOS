@@ -21,6 +21,14 @@ const SCREENSHOT_FRAMES: u64 = 120;
 const ASPECTS: [&str; 2] = ["9:16", "16:9"];
 const RESOLUTIONS: [&str; 2] = ["720p", "1080p"];
 const HELP_HINT: &str = "Algo falhou. Clique em Copiar relatório e cole na conversa para pedir ajuda.";
+/// A queue row's progress or error line is cut to this many characters, prefix
+/// included (app.py `_job_status` l.368: `text[:120]`). The full text stays in the report.
+const JOB_STATUS_MAX_CHARS: usize = 120;
+
+/// The first `max` characters of `text`, like Python's `text[:max]`.
+fn cut_chars(text: &str, max: usize) -> String {
+    text.chars().take(max).collect()
+}
 
 enum UiMsg {
     Status(String, Color32),
@@ -314,7 +322,7 @@ impl App {
                 }
                 UiMsg::JobProg(id, text) => {
                     if let Some(j) = self.jobs.iter_mut().find(|j| j.id == id) {
-                        j.status = format!("⚙ {text}");
+                        j.status = cut_chars(&format!("⚙ {text}"), JOB_STATUS_MAX_CHARS);
                         j.color = MUTED;
                         j.state = JobState::Working;
                     }
@@ -333,7 +341,7 @@ impl App {
                 }
                 UiMsg::JobErr(id, e) => {
                     if let Some(j) = self.jobs.iter_mut().find(|j| j.id == id) {
-                        j.status = format!("❌ {e}");
+                        j.status = cut_chars(&format!("❌ {e}"), JOB_STATUS_MAX_CHARS);
                         j.color = ERR_RED;
                         j.state = JobState::Failed;
                     }
@@ -959,4 +967,18 @@ fn job_row(ui: &mut egui::Ui, job: &JobRow) -> Option<PathBuf> {
             });
         });
     open
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn status_lines_are_cut_like_the_original() {
+        let long = format!("❌ {}", "é".repeat(300));
+        let cut = cut_chars(&long, JOB_STATUS_MAX_CHARS);
+        assert_eq!(cut.chars().count(), 120);
+        assert!(cut.starts_with("❌ é"));
+        assert_eq!(cut_chars("⚙ Baixando o MP4...", JOB_STATUS_MAX_CHARS), "⚙ Baixando o MP4...");
+    }
 }

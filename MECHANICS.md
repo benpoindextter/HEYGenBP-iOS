@@ -1,11 +1,28 @@
 # How the original works (rules sheet)
 
 The original is a Python 3.12 program packed with PyInstaller. Its three modules
-(`app.py`, `pipeline.py`, `heygen_mcp.py`) were read as bytecode (no Ghidra
-addresses: the native part is only the PyInstaller loader). Sources below give
+(`app.py`, `pipeline.py`, `heygen_mcp.py`) were read as bytecode. Sources below give
 the module, function and source line from the bytecode.
 
-Evidence: ev_48327eb7… (app.py), ev_75a9a63a… (pipeline.py), ev_4d7f02ec… (heygen_mcp.py).
+Evidence: ev_48327eb7… (app.py), ev_75a9a63a… (pipeline.py), ev_4d7f02ec… (heygen_mcp.py);
+re-read 2026-12-31: ev_563258fb… (pipeline.pyc code objects), ev_025794d2… (heygen_mcp.pyc code objects),
+ev_a406ac58… (packed file list: entry script `app`, PYZ with 1659 modules, Python 3.12).
+
+## Native program (decompiled with Ghidra and the built-in lifter)
+
+The .exe itself holds none of the app's text: a search of its strings for
+`heygen|mcp|41765|oauth|token_cache|Adicionar|fila` finds nothing but the Windows
+import `GetOEMCP` (ev_a08278e2…). Its 960 functions are the PyInstaller loader
+(ev_1c7b357c…, ev_b25f2615…, ev_c4bff7e7…):
+
+| Function | What it does | Used by the rebuild? |
+|---|---|---|
+| `0x1400019a0` | Seeks to the 88-byte cookie at the end of the file, reads the table of contents and byte-swaps each entry ("Failed to seek to cookie position!", "Could not read full TOC!") | No: packaging only |
+| `0x140004d07` | Start-up: `PYINSTALLER_*` / `_PYI_*` environment flags, runtime options (`pyi-contents-directory _internal`), temporary folder, optional splash screen, then runs the scripts | No: packaging only |
+| `0x140004480` (entry seen at `0x140004523`) | For every TOC entry of kind `'s'`, sets `__file__` to `<home>\<name>.py`, unmarshals the code object and runs it in `__main__` (last one: `app`); an unhandled exception goes to the error window | Tells us the app's logic is the Python script `app` and its modules |
+| `0x140003230` | Error window "Failed to execute script '%ls' due to unhandled exception: %ls" with a Close button | No: Rust shows its own message instead |
+
+So every value below comes from the Python bytecode, not from native functions.
 
 ## Window (app.py `App.__init__`, line 42)
 
@@ -69,6 +86,9 @@ status line (12, muted) starting "⏳ Na fila"; "Abrir" (64×26, gold) appears w
 - `_worker` l.280: one background worker takes jobs in order; first message "Iniciando...";
   progress lines show as "⚙️ <message>" (muted); done → "✅ Pronto — heygen_<id>.mp4" (gold) and the
   Abrir button; error → "❌ <message>" (red).
+- `_drain_queue` l.355/l.361 → `_job_status` l.365-368: progress ("⚙️ " + text) and error ("❌ " + text)
+  lines are cut to their first **120 characters**, prefix included (`text[:120]`). The "✅ Pronto" line
+  (`_job_done` l.370) isn't cut. Rebuild: `JOB_STATUS_MAX_CHARS = 120`; the full text stays in the report.
 - `_update_queue_count` l.380: count = jobs whose status has neither "Pronto" nor "❌"; text "<n> na fila/processando".
 - `_refresh_conn_state` l.299: logged in → gold dot, "Conectado (clique em Conectar p/ ver a conta)", Sair enabled;
   else red dot, "Não conectado — clique em Conectar", Sair disabled.
