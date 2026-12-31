@@ -1,0 +1,103 @@
+# Builds the Mac app on GitHub's own Macs every time the project changes.
+# The finished app appears on the project's page under "Releases"
+# (Video-Falante-Mac.dmg). It can also be started by hand: Actions → App para Mac
+# → Run workflow.
+name: App para Mac
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer change replaces a build still running, to save build minutes.
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    name: Montar o app do Mac
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      VF_BUILD: ${{ github.run_number }}
+      VF_COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: mac-universal
+
+      - name: Montar o app (Apple Silicon + Intel)
+        run: bash build-mac.sh
+
+      # Opens the finished app once, without HeyGen, and saves a picture of its
+      # window. Some of GitHub's Macs have no screen to draw on, so a failure
+      # here doesn't stop the build.
+      - name: Abrir o app uma vez e fotografar a janela
+        continue-on-error: true
+        run: |
+          BIN="dist/Vídeo Falante.app/Contents/MacOS/video-falante"
+          "$BIN" --screenshot "$RUNNER_TEMP/tela-no-mac.png" --demo > "$RUNNER_TEMP/tela-no-mac.txt" 2>&1 &
+          PID=$!
+          for i in $(seq 1 90); do
+            sleep 1
+            kill -0 "$PID" 2>/dev/null || break
+          done
+          kill "$PID" 2>/dev/null || true
+          cat "$RUNNER_TEMP/tela-no-mac.txt"
+          test -s "$RUNNER_TEMP/tela-no-mac.png"
+
+      - name: Guardar a foto da janela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tela-no-mac
+          path: |
+            ${{ runner.temp }}/tela-no-mac.png
+            ${{ runner.temp }}/tela-no-mac.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Guardar o app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Video-Falante-Mac
+          path: |
+            dist/Video-Falante-Mac.dmg
+            dist/Video-Falante-Mac.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar em Releases para baixar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILES=()
+          for f in dist/Video-Falante-Mac.dmg dist/Video-Falante-Mac.zip; do
+            if [ -s "$f" ]; then FILES+=("$f"); fi
+          done
+          cat > "$RUNNER_TEMP/notas.md" <<'NOTES'
+          **Como instalar no Mac**
+
+          1. Baixe **Video-Falante-Mac.dmg** (logo abaixo, em *Assets*) e abra.
+          2. Arraste **Vídeo Falante** para a pasta **Aplicativos**.
+          3. Abra o app pelo Launchpad ou pela pasta Aplicativos. Na primeira vez o Mac avisa
+             que não conseguiu verificar o app: vá em **Ajustes do Sistema → Privacidade e
+             Segurança**, role até o fim e clique em **Abrir Mesmo Assim**.
+
+          Se o arquivo .dmg não abrir, use **Video-Falante-Mac.zip** (dê dois cliques para
+          extrair e arraste o app para Aplicativos).
+          NOTES
+          gh release create "mac-$VF_BUILD" "${FILES[@]}" \
+            --target "$GITHUB_SHA" \
+            --title "Vídeo Falante para Mac — nº $VF_BUILD" \
+            --notes-file "$RUNNER_TEMP/notas.md"

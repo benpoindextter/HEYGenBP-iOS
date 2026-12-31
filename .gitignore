@@ -1,0 +1,9 @@
+/target
+/dist
+/shots
+# Study material from the original program; not part of the app.
+/_evidence_*
+/_tools
+# Helpers for building on this Windows computer only (they hold local paths).
+/.cargo
+/winlibs
