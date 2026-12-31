@@ -139,6 +139,7 @@ fn main() -> eframe::Result {
         }
     }
 
+    let check_run = screenshot.is_some();
     let result = eframe::run_native(
         app::APP_NAME,
         options,
@@ -152,6 +153,9 @@ fn main() -> eframe::Result {
     );
     if let Err(e) = &result {
         diag::log(format!("ERRO: a janela não abriu: {e}"));
+    }
+    // A check run must never wait on a message box.
+    if let (Err(e), false) = (&result, check_run) {
         platform::alert(
             "O Vídeo Falante não conseguiu abrir a janela",
             &format!("{e}\n\nO relatório ficou em {}", diag::log_file().display()),

@@ -13,16 +13,28 @@ ev_a406ac58… (packed file list: entry script `app`, PYZ with 1659 modules, Pyt
 The .exe itself holds none of the app's text: a search of its strings for
 `heygen|mcp|41765|oauth|token_cache|Adicionar|fila` finds nothing but the Windows
 import `GetOEMCP` (ev_a08278e2…). Its 960 functions are the PyInstaller loader
-(ev_1c7b357c…, ev_b25f2615…, ev_c4bff7e7…):
+(ev_1c7b357c…, ev_17812af9… strings and references). Each function below was read with
+Ghidra (`native_function_pseudocode`); the Ghidra name is in brackets.
 
-| Function | What it does | Used by the rebuild? |
+| Function | What it does (from the pseudo-C) | Evidence |
 |---|---|---|
-| `0x1400019a0` | Seeks to the 88-byte cookie at the end of the file, reads the table of contents and byte-swaps each entry ("Failed to seek to cookie position!", "Could not read full TOC!") | No: packaging only |
-| `0x140004d07` | Start-up: `PYINSTALLER_*` / `_PYI_*` environment flags, runtime options (`pyi-contents-directory _internal`), temporary folder, optional splash screen, then runs the scripts | No: packaging only |
-| `0x140004480` (entry seen at `0x140004523`) | For every TOC entry of kind `'s'`, sets `__file__` to `<home>\<name>.py`, unmarshals the code object and runs it in `__main__` (last one: `app`); an unhandled exception goes to the error window | Tells us the app's logic is the Python script `app` and its modules |
-| `0x140003230` | Error window "Failed to execute script '%ls' due to unhandled exception: %ls" with a Close button | No: Rust shows its own message instead |
+| `0x1400019a0` [FUN_140001940] | Opens its own file, finds the archive cookie, reads **0x58 = 88 bytes** of it, byte-swaps 4 big-endian fields (archive length, TOC offset, TOC length, Python version), loads the TOC and byte-swaps 4 fields of every entry. Entry kind at byte 0x11: `'Z'`, `'b'`, `'d'`, `'n'`, `'x'` mean "must be unpacked to a folder"; `'l'` is the splash screen. Errors: "Failed to seek to cookie position!", "Failed to read cookie!", "Could not read full TOC!" | ev_9fa24b8a… |
+| `0x140004d07` [FUN_140004c70] | Start-up: loads the archive (or side-loads `<exe>.pkg`), reads `PYINSTALLER_SUPPRESS_SPLASH_SCREEN`, `PYINSTALLER_RESET_ENVIRONMENT`, `_PYI_ARCHIVE_FILE`, `_PYI_PARENT_PROCESS_LEVEL` (0 → 1 → 2), the `'o'` runtime options (`pyi-python-flag`, `pyi-runtime-tmpdir`, `pyi-contents-directory` = `_internal`, `pyi-disable-windowed-traceback`), makes a private temporary folder when needed, preloads `VCRUNTIME140.dll` / `VCRUNTIME140_1.dll`, sets the DLL folder, optional splash, then runs Python (`FUN_140004810`) and cleans up its temporary folder | ev_892150ce… |
+| `0x140007650` [FUN_140007650] | Sets `sys._MEIPASS` to the app folder and imports every TOC entry of kind `'m'`/`'M'` (the loader's own modules) before the scripts | ev_99528214… |
+| `0x1400077e0` [FUN_1400077e0] | Finds the TOC entry of kind `'z'` (the PYZ with the 1659 Python modules, including `pipeline` and `heygen_mcp`) and stores `"<archive>?<offset>"` in `sys._pyinstaller_pyz`; "PYZ archive entry not found in the TOC!" otherwise | ev_79eb9ef1… |
+| `0x140004523` [FUN_140004480] | For every TOC entry of kind `'s'` in order: sets `__file__` to `<home>\<name>.py`, unmarshals the code object, stores it as `_pyi_main_co` and runs it in `__main__` (the last script is `app`). If the script stops on an error, it formats the traceback (unless `pyi-disable-windowed-traceback`) and calls the crash window | ev_c4bff7e7… |
+| `0x1400038d0` [FUN_1400038d0] | Crash window: a dialog **200 × 150** dialog units titled **"Unhandled exception in script"** | ev_e5b79e3c… |
+| `0x140003230` [FUN_140003230] | Fills that dialog: an icon, the line **"Failed to execute script '%ls' due to unhandled exception: %ls"**, the traceback in a read-only scrolling text box and a **Close** button | ev_2b6cbeb4… |
 
-So every value below comes from the Python bytecode, not from native functions.
+What the rebuild takes from this:
+- The app's logic is the Python script `app` and the modules in the PYZ, so every value below comes
+  from their bytecode. A Rust program needs no unpacking, cookie, TOC or temporary folder.
+- **Crash window** (`src/diag.rs`, panic hook): an error that ends the program (one on the main
+  thread) shows a system error box titled "O Vídeo Falante parou por um erro inesperado", with the
+  error detail (first 1000 characters, links and tokens hidden), where the report is, and an OK
+  button; then the app closes, like `0x1400038d0` / `0x140003230`. An error in the queue's worker
+  thread doesn't end the program (as with Python threads), so it only goes to the report. Check runs
+  (`--screenshot`) never show it. The same box appears if the window can't open at all.
 
 ## Window (app.py `App.__init__`, line 42)
 

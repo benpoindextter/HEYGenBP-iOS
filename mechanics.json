@@ -272,6 +272,32 @@
       "group": "packaging",
       "value": false,
       "source": "native_strings_find ev_a08278e2: no HeyGen/MCP/port/queue strings in the .exe"
+    },
+    {
+      "name": "crash window on a program-ending error",
+      "group": "errors",
+      "value": true,
+      "source": "native 0x140004523 (FUN_140004480) calls 0x1400038d0 / 0x140003230"
+    },
+    {
+      "name": "crash window detail max characters",
+      "group": "errors",
+      "value": 1000,
+      "unit": "characters",
+      "estimated": true
+    },
+    {
+      "name": "crash window in worker thread",
+      "group": "errors",
+      "value": false,
+      "source": "Python threads don't reach the loader's crash window (0x140004523 only wraps the main script)"
+    },
+    {
+      "name": "archive cookie size",
+      "group": "packaging",
+      "value": 88,
+      "unit": "bytes",
+      "source": "native 0x1400019a0 (FUN_140001940) fread 0x58"
     }
   ]
 }

@@ -132,11 +132,38 @@ pub fn start(to_file: bool) {
     if let Some(commit) = option_env!("VF_COMMIT") {
         log(format!("código: {}", &commit[..commit.len().min(7)]));
     }
+    // Check runs (`to_file` false) must never pop up a window.
+    let show_alert = to_file;
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         log(format!("ERRO GRAVE (o app travou): {info}"));
         default_hook(info);
+        // Like the original's loader (0x140004480 → 0x1400038d0 / 0x140003230): an error that
+        // ends the program shows a window with the message and the details. An error in the
+        // queue's worker thread doesn't end the program, so it stays in the report only
+        // (Python threads behave the same way).
+        if show_alert && std::thread::current().name() == Some("main") {
+            platform::alert(CRASH_TITLE, &crash_message(&info.to_string()));
+        }
     }));
+}
+
+/// The crash window's title (the original's is "Unhandled exception in script", 0x1400038d0).
+pub const CRASH_TITLE: &str = "O Vídeo Falante parou por um erro inesperado";
+/// How much of the error detail the crash window shows.
+pub const CRASH_DETAIL_MAX_CHARS: usize = 1000;
+
+/// The crash window's text: what happened (cut to `CRASH_DETAIL_MAX_CHARS`) and where the
+/// report is, the way the original shows "Failed to execute script … due to unhandled
+/// exception: …" with the traceback below it (0x140003230).
+pub fn crash_message(detail: &str) -> String {
+    let detail: String = redact(detail).chars().take(CRASH_DETAIL_MAX_CHARS).collect();
+    format!(
+        "O app encontrou um erro que não esperava e precisa fechar.\n\n{detail}\n\n\
+         Abra o app de novo, clique em Copiar relatório e cole na conversa para pedir ajuda. \
+         O relatório também ficou em {}",
+        log_file().display()
+    )
 }
 
 /// Everything noted so far, ready to paste into a conversation.
@@ -166,5 +193,15 @@ mod tests {
         assert!(r.contains(r#""id":"7""#));
         assert_eq!(redact("Authorization: Bearer xyz.secret"), "Authorization: Bearer …");
         assert_eq!(redact("plain text"), "plain text");
+    }
+
+    #[test]
+    fn crash_message_is_cut_and_points_to_the_report() {
+        let long = "x".repeat(5000);
+        let msg = crash_message(&long);
+        assert!(msg.contains(&"x".repeat(CRASH_DETAIL_MAX_CHARS)));
+        assert!(!msg.contains(&"x".repeat(CRASH_DETAIL_MAX_CHARS + 1)));
+        assert!(msg.contains("diagnostico.log"));
+        assert!(msg.contains("Copiar relatório"));
     }
 }

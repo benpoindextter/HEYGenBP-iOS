@@ -92,20 +92,27 @@ pub fn open_url(url: &str) -> Result<(), String> {
         .map_err(|e| format!("não consegui abrir o navegador: {e}"))
 }
 
-/// A plain system message box, for problems that happen before the window exists
-/// (Mac only; elsewhere the message goes to the log alone).
+/// A plain system error box with an OK button, like the original's crash window
+/// (0x1400038d0). On a Mac it runs in its own process (`osascript`), so it works
+/// even while the app's window is stopping; on Windows it's the system message box.
 pub fn alert(title: &str, message: &str) {
-    if !cfg!(target_os = "macos") {
-        eprintln!("{title}: {message}");
-        return;
+    eprintln!("{title}: {message}");
+    if cfg!(target_os = "macos") {
+        let quote = |s: &str| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""));
+        let script = format!(
+            "display alert {} message {} as critical",
+            quote(title),
+            quote(message)
+        );
+        let _ = Command::new("osascript").arg("-e").arg(script).status();
+    } else if cfg!(windows) {
+        let _ = rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title(title)
+            .set_description(message)
+            .set_buttons(rfd::MessageButtons::Ok)
+            .show();
     }
-    let quote = |s: &str| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""));
-    let script = format!(
-        "display alert {} message {} as critical",
-        quote(title),
-        quote(message)
-    );
-    let _ = Command::new("osascript").arg("-e").arg(script).status();
 }
 
 pub fn is_heic(p: &Path) -> bool {
