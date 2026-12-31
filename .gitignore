@@ -9,3 +9,6 @@
 /winlibs
 # One-click sending from this Windows computer.
 /ENVIAR-PARA-GITHUB.cmd
+/enviar-para-github.ps1
+/envio-github.log
+/.github-repo.txt
