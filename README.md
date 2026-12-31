@@ -1,4 +1,4 @@
-# Vídeo Falante — versão para Mac
+#HEYGenBP-iOS
 
 Foto + áudio → vídeo falante no HeyGen, com fila. Feito para MacBook
 (Apple Silicon e Intel, macOS 11 ou mais novo).
